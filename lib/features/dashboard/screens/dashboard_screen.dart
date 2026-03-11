@@ -1,13 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart'; 
 import '../../../core/constants/app_colors.dart';
+
+// Screens
 import '../../auth/screens/login_screen.dart';
 import '../../members/screens/members_list_screen.dart';
-import '../../plans/screens/plans_screen.dart'; // Added the Plans screen import
+import '../../plans/screens/plans_screen.dart';
+import '../../payments/screens/payments_screen.dart';
+import '../../attendance/screens/attendance_screen.dart'; // Added Attendance import!
+
+// Services
+import '../../payments/payment_service.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({Key? key}) : super(key: key);
 
-  // A helper function to handle logging out
   void _logout(BuildContext context) {
     Navigator.pushReplacement(
       context,
@@ -17,6 +24,9 @@ class DashboardScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Reading the real total revenue from the PaymentService
+    final totalRevenue = context.watch<PaymentService>().totalRevenue;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Dashboard'),
@@ -56,7 +66,8 @@ class DashboardScreen extends StatelessWidget {
               children: [
                 Expanded(child: _buildStatCard('Expiring Soon', '14', Icons.warning, AppColors.warning)),
                 const SizedBox(width: 16),
-                Expanded(child: _buildStatCard('Revenue (M)', '₹3,40,000', Icons.currency_rupee, AppColors.textPrimary)),
+                // Displaying dynamic revenue from the provider
+                Expanded(child: _buildStatCard('Revenue', '₹${totalRevenue.toStringAsFixed(0)}', Icons.currency_rupee, AppColors.textPrimary)),
               ],
             ),
             
@@ -71,25 +82,19 @@ class DashboardScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
 
-            // Navigation Menu
+            // Navigation Menu - All 4 buttons are now fully functional!
             _buildMenuTile(context, 'Manage Members', Icons.group_add, () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const MembersListScreen()),
-              );
+              Navigator.push(context, MaterialPageRoute(builder: (context) => const MembersListScreen()));
             }),
             _buildMenuTile(context, 'Membership Plans', Icons.card_membership, () {
-              // Now navigates directly to your Plans Screen!
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const PlansScreen()),
-              );
+              Navigator.push(context, MaterialPageRoute(builder: (context) => const PlansScreen()));
             }),
             _buildMenuTile(context, 'Attendance', Icons.calendar_today, () {
-              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Attendance module coming soon!')));
+              // Now navigates directly to your new Attendance Screen!
+              Navigator.push(context, MaterialPageRoute(builder: (context) => const AttendanceScreen()));
             }),
             _buildMenuTile(context, 'Payments', Icons.payment, () {
-              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Payments module coming soon!')));
+              Navigator.push(context, MaterialPageRoute(builder: (context) => const PaymentsScreen()));
             }),
           ],
         ),
@@ -97,7 +102,6 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
-  // UI Widget for the Statistics Cards
   Widget _buildStatCard(String title, String value, IconData icon, Color color) {
     return Container(
       padding: const EdgeInsets.all(16),
@@ -120,26 +124,15 @@ class DashboardScreen extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             value,
-            style: const TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
-            ),
+            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
           ),
           const SizedBox(height: 4),
-          Text(
-            title,
-            style: const TextStyle(
-              fontSize: 14,
-              color: AppColors.textSecondary,
-            ),
-          ),
+          Text(title, style: const TextStyle(fontSize: 14, color: AppColors.textSecondary)),
         ],
       ),
     );
   }
 
-  // UI Widget for the List Menu Items
   Widget _buildMenuTile(BuildContext context, String title, IconData icon, VoidCallback onTap) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12.0),
@@ -153,15 +146,9 @@ class DashboardScreen extends StatelessWidget {
           ),
           child: Icon(icon, color: AppColors.primary),
         ),
-        title: Text(
-          title,
-          style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.textPrimary),
-        ),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
         trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: AppColors.textSecondary),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: Colors.grey.shade200),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: Colors.grey.shade200)),
         tileColor: Colors.white,
       ),
     );

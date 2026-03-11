@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "933667133685",
+    "project_id": "gym-management-app-1bdff",
+    "storage_bucket": "gym-management-app-1bdff.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:933667133685:android:5450add5a47a06cff50dbc",
+        "android_client_info": {
+          "package_name": "com.example.gym_management_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD6ZWdMg1Vkzd2HTENLUN7BHK8DiY1jxdk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
